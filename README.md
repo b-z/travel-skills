@@ -4,8 +4,8 @@
 
 | 技能 | 做什么 | 输出 |
 |---|---|---|
-| [`trip-route-map`](skills/trip-route-map/SKILL.md) | 把一个或几个路线方案画在真实底图上，每个方案（或每天）一张小图：住几晚、日期、途经景点、交通方式。国家尺度用 Natural Earth 海岸线，城市尺度用 OpenStreetMap 街道 | HTML（浅色/深色）、嵌入用片段、每个方案一张 PNG / SVG、整页 PDF |
-| [`landmark-photos`](skills/landmark-photos/SKILL.md) | 给每个景点找一张经典照片（维基百科首图 / Wikimedia Commons），按路线或城市分组排成小图墙，保留作者和许可；读者对目的地不熟时，改成带「是什么 / 为什么去 / 适合谁」解说的卡片 | HTML、嵌入用片段、一张长 PNG、PDF |
+| [`trip-route-map`](skills/trip-route-map/SKILL.md) | 把一个或几个路线方案画在真实底图上，每个方案（或每天）一张小图：住几晚、日期、途经景点、交通方式。国家尺度用 Natural Earth 海岸线，城市尺度用 OpenStreetMap 街道；网页里地名点开是谷歌地图 | HTML（浅色/深色）、嵌入用片段、每个方案一张 PNG / SVG、整页 PDF |
+| [`landmark-photos`](skills/landmark-photos/SKILL.md) | 给每个景点找一张经典照片（维基百科首图 / Wikimedia Commons），按路线或城市分组，每张照片下面写一两句为什么推荐，景点名点开是谷歌地图，保留作者和许可；读者对目的地不熟时，改成「是什么 / 为什么去 / 适合谁」三栏解说 | HTML、嵌入用片段、一张长 PNG、PDF |
 | [`travel-journal-prompt`](skills/travel-journal-prompt/SKILL.md) | 旅行结束后，根据会话里的行程写一段交给 ChatGPT 图像生成（或其他图像模型）的 prompt，画一张手账风旅行报告：路线地图、景点插画加第一人称感想、美食、票根邮票。默认日语，景点名附当地文字，用当地纹样和工艺做装饰 | 一段可直接粘贴的 prompt（不生成图片） |
 
 | 国家尺度 | 城市尺度 |

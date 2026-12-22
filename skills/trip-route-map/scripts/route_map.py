@@ -408,6 +408,22 @@ def unique_names(ids):
     return out
 
 
+def maps_url(query):
+    """谷歌地图搜索链接（手机上会直接打开谷歌地图 app）。"""
+    return 'https://www.google.com/maps/search/?api=1&query=' + urllib.parse.quote_plus(str(query))
+
+
+def place_query(p, key):
+    """地点的谷歌地图搜索词：maps → 维基条目名（括号里的消歧义词拆成普通词）→ name → 键名。maps 写 false 表示不加链接。"""
+    if p.get('maps') is False:
+        return None
+    if p.get('maps'):
+        return p['maps']
+    if p.get('wiki'):
+        return re.sub(r'\s*\((.*?)\)', r' \1', p['wiki']).strip()
+    return p.get('name') or key
+
+
 def text_w(s, fs):
     # 圆圈数字、箭头等符号（U+2190–U+27BF）在中日文字体里也是全角
     return sum(fs * (1.0 if ord(c) > 0x2E7F or 0x2190 <= ord(c) <= 0x27BF else 0.56) for c in str(s))
@@ -658,7 +674,11 @@ def main():
             nights = int(s.get('nights', 0) or 0)
             kind = s.get('kind') or ('night' if nights else 'pass')
             used_kinds.add('num' if (kind == 'pass' and s.get('num') is not None) else kind)
-            stop_specs.append(dict(x=x, y=y, nights=nights, kind=kind, s=s, name=s.get('name', pl.get('name', s['place']))))
+            q = None
+            if spec.get('maps', True) and isinstance(s['place'], str):
+                q = s['maps'] if 'maps' in s else place_query(pl, s['place'])
+            stop_specs.append(dict(x=x, y=y, nights=nights, kind=kind, s=s, name=s.get('name', pl.get('name', s['place'])),
+                                   url=maps_url(q) if q else None))
 
         def render_points(ts):
             """按文字缩放 ts 画地点和全部标注，返回 (markup, 方位记录, 冲突数)。"""
@@ -688,7 +708,7 @@ def main():
                 if not st['s'].get('hide_label'):
                     lbls.append(dict(x=x, y=y, gap=rr + 4 * kt, name=st['name'], sub=st['s'].get('sub', ''), cls='lbl',
                                      size=11.5, pos=st['s'].get('pos'), prio=0 if kind == 'night' else 1,
-                                     key=f'stop:{st["s"]["place"]}'))
+                                     key=f'stop:{st["s"]["place"]}', url=st['url']))
             for lb in labels:
                 lbls.append({**lb, 'gap': lb['gap_px'] * kt})
             for n in r.get('notes', []):   # 地名注记（如"北海"、"图外还有…"）
@@ -760,7 +780,10 @@ def main():
                 if lb['sub']:
                     dx_attr = f' dx="{3 * kt:.2f}"' if lb['name'] else ''
                     t += f'<tspan class="sub" font-size="{fs * (0.86 if lb["name"] else 1):.2f}"{dx_attr}>{esc(lb["sub"])}</tspan>'
-                out.append(t + '</text>')
+                t += '</text>'
+                if lb.get('url'):   # 地名点开是谷歌地图
+                    t = f'<a href="{esc(lb["url"])}" target="_blank" rel="noopener">{t}</a>'
+                out.append(t)
             return out, report, collisions, n_far
 
         # 文字缩放：auto 时先用原大小，标注放不下就逐级缩小（PNG 会相应提高分辨率，文字的像素大小不变）
@@ -959,6 +982,7 @@ CSS = """
 .rmap .leader{fill:none;stroke:var(--muted);stroke-width:.8px;vector-effect:non-scaling-stroke}
 .rmap .lbl,.rmap .tag{paint-order:stroke;stroke:var(--land);stroke-linejoin:round}
 .rmap .lbl .nm{fill:var(--ink);font-weight:600}
+.rmap a .nm{text-decoration:underline dotted;text-underline-offset:2px} .rmap a:hover .nm{fill:var(--rc)}
 .rmap .lbl .sub,.rmap .tag .sub{fill:var(--muted);font-weight:400}
 .rmap .tag .nm{fill:var(--rc);font-weight:600}
 .trm-legend{justify-content:flex-start;gap:12px}

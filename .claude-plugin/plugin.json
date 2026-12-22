@@ -1,7 +1,7 @@
 {
   "name": "travel-skills",
-  "version": "0.2.0",
-  "description": "Turn a trip plan that already exists in the conversation into visuals: schematic route maps on a real coastline base map, a grouped wall of classic landmark photos with attribution (optionally with short what / why / who notes per sight), and an image-model prompt for a hand-drawn travel-journal page. HTML, PNG, SVG, PDF or a ready-to-paste prompt.",
+  "version": "0.2.1",
+  "description": "Turn a trip plan that already exists in the conversation into visuals: schematic route maps on a real coastline base map, classic landmark photos with attribution, a short note under each photo and Google Maps links on place names, and an image-model prompt for a hand-drawn travel-journal page. HTML, PNG, SVG, PDF or a ready-to-paste prompt.",
   "author": {
     "name": "b-z"
   },

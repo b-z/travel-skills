@@ -15,6 +15,7 @@
 | `smooth` | | `true` 时所有非航班路段画成平滑曲线（Chaikin 磨角，命名地点保持在线上）；单个 leg 上也可以写，覆盖顶层 |
 | `admin1` | | `true` 时画省 / 州 / 县界（虚线，Natural Earth admin-1）；适合一国之内的行程 |
 | `text_scale` | | 文字和圆点的缩放，默认 `"auto"`（放不下时依次试 1、0.85、0.72、0.6）；写数字则固定 |
+| `maps` | | 默认 `true`：网页（`maps.html`、`--fragment`、`--svg`）里每个 stop 的地名点开是谷歌地图搜索。写 `false` 全部不加链接 |
 | `places` | 是 | 地点表，键是你自己起的短名 |
 | `routes` | 是 | 方案列表，每个方案画一张图 |
 
@@ -28,6 +29,7 @@
 - `lonlat`：`[经度, 纬度]`，经度在前。
 - `wiki`：维基条目名，脚本查条目坐标（缓存在 `~/.cache/trip-route-map/geocode.json`）。条目没有坐标时会报错，改写 `lonlat`。
 - `name`：图上显示的名字；不写就用键名。
+- `maps`：谷歌地图搜索词。不写时依次用 `wiki` 条目名（括号里的消歧义词变成普通词，如 `Victoria Street (Edinburgh)` → `Victoria Street Edinburgh`）、`name`、键名。中文名在谷歌地图上搜不准、或同名地点多时一定要写，用当地语言加城市名，如 `"桂浜 高知"`、`"Victoria Street Edinburgh"`。写 `false` 表示这个地点不加链接。
 
 ## routes[]
 
@@ -79,6 +81,7 @@
 | `sub` | 名字后面的小字，通常写日期 |
 | `pos` | 标注方位：`r` `l` `t` `b` `tr` `tl` `br` `bl`；加 `+far` 表示挪远并画引线，如 `"bl+far"`。不写则自动选择 |
 | `hide_label` | `true` 时只画圆点不写字 |
+| `maps` | 只对这一站覆盖地点的谷歌地图搜索词；`false` 不加链接 |
 
 ## 输出
 
