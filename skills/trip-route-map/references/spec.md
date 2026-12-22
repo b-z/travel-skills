@@ -86,7 +86,7 @@
 |---|---|
 | `maps.html` | 总是。浅色/深色主题自适应，卡片网格 + 图例 |
 | `labels.json` | 总是。每张图的文字缩放 `_text_scale`、剩余重叠数 `_collisions`、每个标注最后的方位 |
-| `map-<id>.png` | `--png`。宽度 = 420 / text_scale CSS 像素 × `--png-scale`（默认 2） |
+| `map-<id>.png` | `--png`。`<id>` 里的斜杠等字符换成 `-`（`12/25` → `12-25`）；换完和前面的路线重名时依次加 `-2`、`-3`，终端里会提示。宽度 = 420 / text_scale CSS 像素 × `--png-scale`（默认 2） |
 | `map-<id>.svg` | `--svg`。独立 SVG，样式内联 |
 | `maps.pdf` | `--pdf`。A4，浅色 |
 | `maps.fragment.html` + `maps.css` | `--fragment`。嵌入已有网页用 |

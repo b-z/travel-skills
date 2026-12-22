@@ -395,6 +395,19 @@ def safe_name(s):
     return re.sub(r'[^\w.-]+', '-', str(s)).strip('-') or 'map'
 
 
+def unique_names(ids):
+    """给每条路线一个不重名的文件名。safe_name 之后重名（如 12/25 和 12-25，或 id 本身重复）时依次加 -2、-3。"""
+    seen, out = set(), []
+    for rid in ids:
+        base = safe_name(rid)
+        name, n = base, 2
+        while name.lower() in seen:   # macOS 默认文件系统不分大小写
+            name, n = f'{base}-{n}', n + 1
+        seen.add(name.lower())
+        out.append(name)
+    return out
+
+
 def text_w(s, fs):
     # 圆圈数字、箭头等符号（U+2190–U+27BF）在中日文字体里也是全角
     return sum(fs * (1.0 if ord(c) > 0x2E7F or 0x2190 <= ord(c) <= 0x27BF else 0.56) for c in str(s))
@@ -490,6 +503,11 @@ def main():
 
     for r in routes:
         r['_vb'] = viewbox(r['_box'])
+    ids = [str(r.get('id', ri + 1)) for ri, r in enumerate(routes)]
+    for r, rid, fn in zip(routes, ids, unique_names(ids)):
+        r['_file'] = fn
+        if fn != safe_name(rid):
+            log(f'路线 {rid} 转成文件名后和前面的路线重名，文件改叫 map-{fn}.*')
 
     # 底图
     min_w = min(r['_vb'][2] for r in routes)
@@ -760,11 +778,11 @@ def main():
         _, ts, (pts_markup, report, collisions, n_far) = best
         r['_ts'] = ts
         body += pts_markup
-        label_report[rid] = {'_text_scale': ts, '_collisions': collisions, **report}
+        label_report[rid if rid not in label_report else r['_file']] = {'_text_scale': ts, '_collisions': collisions, **report}
         if ts < 1 or collisions:
             log(f'路线 {rid}: 文字缩放 {ts}' + (f'，仍有 {collisions} 个标注重叠，见 labels.json，可手动设 pos/hide_label' if collisions else ''))
 
-        svgs[rid] = (f'<svg class="rmap" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" style="aspect-ratio:{w:.1f}/{h:.1f}" role="img" '
+        svgs[ri] = (f'<svg class="rmap" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" style="aspect-ratio:{w:.1f}/{h:.1f}" role="img" '
                      f'aria-label="{esc(r.get("title", rid))}">'
                      f'<rect class="water" x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h:.1f}"/>'
                      f'<use href="#{IDP}other" class="land-o"/><use href="#{IDP}focus" class="land"/>' + ADM_USE + CITY_USE + ''.join(body) + '</svg>')
@@ -781,7 +799,7 @@ def main():
         rec = (' rec' if r.get('highlight') else '') + (' wide' if r['_ts'] < 0.8 else '')
         cards.append(f'<figure class="trm-card{rec}" style="--rc-l:{light};--rc-d:{dark}">'
                      f'<figcaption><span class="trm-badge">{esc(rid)}</span><span>{esc(r.get("title", ""))}</span></figcaption>'
-                     f'{svgs[rid]}' + (f'<p class="trm-note">{esc(r["note"])}</p>' if r.get('note') else '') + '</figure>')
+                     f'{svgs[ri]}' + (f'<p class="trm-note">{esc(r["note"])}</p>' if r.get('note') else '') + '</figure>')
     li = []
     for m in MODES:
         if m in used_modes:
@@ -826,7 +844,7 @@ def main():
             light, _ = r['_colors']
             x0, y0, w, h = r['_vb']
             k = w / RENDER_W * r['_ts']
-            inner = svgs[rid].split('>', 1)[1].rsplit('</svg>', 1)[0]
+            inner = svgs[ri].split('>', 1)[1].rsplit('</svg>', 1)[0]
             bw = max(20, text_w(rid, 12) + 10)
             ttl = (f'<g class="ttl"><rect x="{x0 + 8 * k:.1f}" y="{y0 + 8 * k:.1f}" width="{bw * k:.1f}" height="{20 * k:.1f}" '
                    f'rx="{3 * k:.1f}" fill="{light}"/><text x="{x0 + (8 + bw / 2) * k:.1f}" y="{y0 + 18.5 * k:.1f}" text-anchor="middle" '
@@ -839,9 +857,9 @@ def main():
                    f'<path id="{IDP}other" vector-effect="non-scaling-stroke" d="{other_d}"/>{ADM_DEF}{city_defs}</defs>{inner}{ttl}'
                    + (f'<text x="{x0 + w - 6 * k:.2f}" y="{y0 + h - 6 * k:.2f}" text-anchor="end" font-size="{9 * k:.2f}" '
                       f'class="osm-attr" stroke-width="{3 * k:.2f}">© OpenStreetMap contributors</text>' if city else '') + '</svg>')
-            p = os.path.join(args.out, f'map-{safe_name(rid)}.svg')
+            p = os.path.join(args.out, f'map-{r["_file"]}.svg')
             open(p, 'w', encoding='utf-8').write(svg)
-            standalone[rid] = (p, RENDER_W / r['_ts'], RENDER_W / r['_ts'] / aspect)
+            standalone[ri] = (p, RENDER_W / r['_ts'], RENDER_W / r['_ts'] / aspect)
             if args.svg:
                 made.append(os.path.basename(p))
 
@@ -856,10 +874,13 @@ def main():
                 open(light_html, 'w', encoding='utf-8').write(page.replace('{theme}', ' data-theme="light"'))
                 run_chrome(chrome, ['--no-pdf-header-footer', '--print-to-pdf-no-header', f'--print-to-pdf={pdf}'], light_html)
                 os.unlink(light_html)
-                made.append('maps.pdf')
+                if os.path.exists(pdf):
+                    made.append('maps.pdf')
+                else:
+                    log('Chrome 没有生成 maps.pdf，检查 Chrome 能否以无界面模式运行')
             if args.png:
-                for rid, (p, wcss, hcss) in standalone.items():
-                    png = os.path.join(args.out, f'map-{safe_name(rid)}.png')
+                for ri, (p, wcss, hcss) in standalone.items():
+                    png = os.path.join(args.out, f'map-{routes[ri]["_file"]}.png')
                     wpx, hpx = int(round(wcss)), int(round(hcss))
                     with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8') as f:
                         f.write(f'<!doctype html><meta charset="utf-8"><body style="margin:0">'
@@ -869,7 +890,10 @@ def main():
                     os.unlink(f.name)
                     if not args.svg:
                         os.unlink(p)
-                    made.append(os.path.basename(png))
+                    if os.path.exists(png):
+                        made.append(os.path.basename(png))
+                    else:
+                        log(f'Chrome 没有生成 {os.path.basename(png)}，检查 Chrome 能否以无界面模式运行')
     print('\n'.join(['生成：'] + [os.path.join(args.out, os.path.basename(m)) for m in made]))
 
 
@@ -883,11 +907,12 @@ def find_chrome():
 
 
 def run_chrome(chrome, extra, page):
+    # 临时配置目录要在 Chrome 跑完之后才删，所以 subprocess.run 放在 with 里面
     with tempfile.TemporaryDirectory() as prof:
         cmd = [chrome, '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--user-data-dir={prof}',
                '--virtual-time-budget=5000', *extra, 'file://' + os.path.abspath(page)]
-    if hasattr(os, 'geteuid') and os.geteuid() == 0:
-        cmd.insert(1, '--no-sandbox')  # 容器里以 root 运行时 Chrome 不加这个会直接退出
+        if hasattr(os, 'geteuid') and os.geteuid() == 0:
+            cmd.insert(1, '--no-sandbox')  # 容器里以 root 运行时 Chrome 不加这个会直接退出
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
 
 
