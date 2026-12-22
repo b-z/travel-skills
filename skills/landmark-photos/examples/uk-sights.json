@@ -1,37 +1,37 @@
 {
   "title": "英国三个方案的代表景点",
-  "subtitle": "示例。伦敦和爱丁堡几个方案共用，放在前两组；照片多是夏天拍的。",
+  "subtitle": "示例。伦敦和爱丁堡几个方案共用，放在前两组；照片多是夏天拍的。每张照片下面一句为什么推荐，景点名点开是谷歌地图。",
   "lang": "zh",
   "groups": [
     {"id": "伦", "title": "伦敦", "sub": "每个方案都有", "color": "#1A2230", "items": [
-      {"key": "british-museum", "name": "大英博物馆", "note": "免费；圣诞前后和元旦关门", "wiki": "British Museum"},
-      {"key": "westminster", "name": "国会大厦和大本钟", "note": "在威斯敏斯特桥上看", "wiki": "Palace of Westminster"},
-      {"key": "tower", "name": "伦敦塔", "note": "看王冠珠宝", "wiki": "Tower of London"},
-      {"key": "tower-bridge", "name": "塔桥", "note": "冬天 16 点就亮灯", "wiki": "Tower Bridge"}
+      {"key": "british-museum", "name": "大英博物馆", "note": "免费；圣诞前后和元旦关门", "wiki": "British Museum", "desc": "世界最大的综合博物馆之一，罗塞塔石碑、帕特农神庙雕刻都在这里。挑两三个展厅看就够半天。"},
+      {"key": "westminster", "name": "国会大厦和大本钟", "note": "在威斯敏斯特桥上看", "wiki": "Palace of Westminster", "desc": "英国议会所在地，哥特复兴式的长立面沿泰晤士河展开，钟楼就是大本钟。"},
+      {"key": "tower", "name": "伦敦塔", "note": "看王冠珠宝", "wiki": "Tower of London", "desc": "近千年的王室城堡，当过宫殿、监狱和刑场。王冠珠宝展厅是重点，早上开门就去排队短。"},
+      {"key": "tower-bridge", "name": "塔桥", "note": "冬天 16 点就亮灯", "wiki": "Tower Bridge", "desc": "1894 年建成的开合桥，两座塔之间有玻璃地板步道。桥和伦敦塔挨着，可以一起看。"}
     ]},
     {"id": "爱", "title": "爱丁堡", "sub": "A、C 都有", "color": "#1A2230", "items": [
-      {"key": "edinburgh-castle", "name": "爱丁堡城堡", "wiki": "Edinburgh Castle"},
-      {"key": "royal-mile", "name": "皇家英里大道", "note": "老城主街", "wiki": "Royal Mile"},
-      {"key": "tartan", "name": "第一张彩色照片", "note": "麦克斯韦 1861 年，原版底片在他故居", "file": "Tartan Ribbon.jpg"}
+      {"key": "edinburgh-castle", "name": "爱丁堡城堡", "wiki": "Edinburgh Castle", "desc": "建在死火山岩顶上的城堡，城里大部分地方都能看到它。苏格兰王冠和命运之石在里面。"},
+      {"key": "royal-mile", "name": "皇家英里大道", "note": "老城主街", "wiki": "Royal Mile", "desc": "老城主街，从城堡一路下坡到荷里路德宫，约 1.8 公里，两边岔出几十条窄巷。"},
+      {"key": "tartan", "name": "第一张彩色照片", "note": "麦克斯韦 1861 年，原版底片在他故居", "file": "Tartan Ribbon.jpg", "desc": "麦克斯韦 1861 年用红绿蓝三次曝光拍的格子丝带，是世界上第一张彩色照片。他在爱丁堡的故居对外开放。", "maps": "James Clerk Maxwell Foundation Edinburgh"}
     ]},
     {"id": "A", "title": "经典火车线", "sub": "伦敦和爱丁堡之外", "color": "#A3195B", "items": [
-      {"key": "stonehenge", "name": "巨石阵", "note": "约 5000 年前的石圈", "wiki": "Stonehenge"},
-      {"key": "roman-baths", "name": "巴斯罗马浴场", "wiki": "Roman Baths (Bath)"},
-      {"key": "york-minster", "name": "约克大教堂", "wiki": "York Minster"},
-      {"key": "glencoe", "name": "格伦科", "note": "高地一日团", "search": "Three Sisters Glen Coe"}
+      {"key": "stonehenge", "name": "巨石阵", "note": "约 5000 年前的石圈", "wiki": "Stonehenge", "desc": "约 5000 年前的新石器时代巨石圈，冬至日落正对石门。从巴斯或伦敦坐大巴一日游最方便。"},
+      {"key": "roman-baths", "name": "巴斯罗马浴场", "wiki": "Roman Baths (Bath)", "desc": "两千年前罗马人建的温泉浴场，泉水至今还是热的。巴斯整座城因为它成为世界遗产。"},
+      {"key": "york-minster", "name": "约克大教堂", "wiki": "York Minster", "desc": "北欧最大的哥特式教堂之一，东窗是中世纪留下的最大彩色玻璃窗。可以爬塔看老城。"},
+      {"key": "glencoe", "name": "格伦科", "note": "高地一日团", "search": "Three Sisters Glen Coe", "desc": "苏格兰高地最有名的峡谷，三座并排的山峰叫\"三姐妹\"。从爱丁堡跟一日团就能到。", "maps": "Glen Coe"}
     ]},
     {"id": "C", "title": "苏格兰高地自驾", "sub": "伦敦和爱丁堡之外", "color": "#2B6A8A", "items": [
-      {"key": "eilean-donan", "name": "艾琳多南城堡", "note": "冬天只看外观", "wiki": "Eilean Donan"},
-      {"key": "storr", "name": "老人峰", "note": "往返约 1.5 小时", "wiki": "Old Man of Storr"},
-      {"key": "glenfinnan", "name": "格伦芬南高架桥", "note": "冬天蒸汽车停运，普通火车照样过桥", "wiki": "Glenfinnan Viaduct"},
-      {"key": "glencoe", "name": "格伦科", "search": "Three Sisters Glen Coe"}
+      {"key": "eilean-donan", "name": "艾琳多南城堡", "note": "冬天只看外观", "wiki": "Eilean Donan", "desc": "三湖交汇处小岛上的城堡，一座石桥连到岸边，是苏格兰被拍得最多的城堡。"},
+      {"key": "storr", "name": "老人峰", "note": "往返约 1.5 小时", "wiki": "Old Man of Storr", "desc": "斯凯岛上一根约 50 米高的岩柱，周围是滑坡留下的奇怪地形。步道上坡约 45 分钟。"},
+      {"key": "glenfinnan", "name": "格伦芬南高架桥", "note": "冬天蒸汽车停运，普通火车照样过桥", "wiki": "Glenfinnan Viaduct", "desc": "21 孔弧形铁路高架桥，《哈利·波特》里霍格沃茨特快经过的就是这里。"},
+      {"key": "glencoe", "name": "格伦科", "search": "Three Sisters Glen Coe", "desc": "苏格兰高地最有名的峡谷，三座并排的山峰叫\"三姐妹\"。从爱丁堡跟一日团就能到。", "maps": "Glen Coe"}
     ]},
     {"id": "D", "title": "南英格兰乡村", "sub": "伦敦之外", "color": "#93600F", "items": [
-      {"key": "seven-sisters", "name": "七姐妹白崖", "wiki": "Seven Sisters, Sussex"},
-      {"key": "durdle", "name": "杜德尔门", "note": "侏罗纪海岸的海蚀拱门", "wiki": "Durdle Door"},
-      {"key": "lacock", "name": "拉科克修道院", "note": "摄影术诞生地", "wiki": "Lacock Abbey"},
-      {"key": "talbot-window", "name": "塔尔博特 1835 年的底片", "note": "拍的就是修道院那扇窗", "search": "Latticed window Lacock Abbey Talbot 1835"},
-      {"key": "bibury", "name": "拜伯里", "wiki": "Bibury"}
+      {"key": "seven-sisters", "name": "七姐妹白崖", "wiki": "Seven Sisters, Sussex", "desc": "英吉利海峡边连续七段起伏的白垩悬崖，从伦敦坐火车加大巴一天来回。"},
+      {"key": "durdle", "name": "杜德尔门", "note": "侏罗纪海岸的海蚀拱门", "wiki": "Durdle Door", "desc": "侏罗纪海岸上的天然石拱，海水从拱下穿过。停车场下到海滩约 20 分钟。"},
+      {"key": "lacock", "name": "拉科克修道院", "note": "摄影术诞生地", "wiki": "Lacock Abbey", "desc": "塔尔博特的家，他在这里拍出了现存最早的照片底片。修道院和村子都保持着 18 世纪的样子。"},
+      {"key": "talbot-window", "name": "塔尔博特 1835 年的底片", "note": "拍的就是修道院那扇窗", "search": "Latticed window Lacock Abbey Talbot 1835", "desc": "1835 年塔尔博特在修道院里拍的格子窗，是现存最早的照相底片。原窗还在，可以站到同一个位置看。", "maps": "Lacock Abbey"},
+      {"key": "bibury", "name": "拜伯里", "wiki": "Bibury", "desc": "科茨沃尔德最常被拍的村子，阿灵顿街是一排 17 世纪的石头织工小屋。"}
     ]}
   ]
 }

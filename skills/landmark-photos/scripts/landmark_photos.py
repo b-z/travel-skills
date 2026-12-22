@@ -14,7 +14,7 @@ fetch  下载照片到 DIR/img/<key>.jpg（或 .webp），元数据（作者、�
        --max 是最长边像素（默认 420，网页大图用 960），--format webp 体积约为 JPEG 的一半。
 build  生成 DIR/gallery.html（图片用相对路径 img/…；--embed 改成内嵌 data URI 的单文件），
        --fragment 额外输出 gallery.fragment.html + gallery.css，--png 输出 gallery.png，--pdf 输出 gallery.pdf。
-assets 不排版，只输出素材：DIR/assets.json（每张图的 data URI、名字、署名）和 DIR/credits.fragment.html，
+assets 不排版，只输出素材：DIR/assets.json（每张图的 data URI、名字、文字说明、谷歌地图链接、署名）和 DIR/credits.fragment.html，
        给自己排版的网页把照片放进各自的卡片里。
 
 只用 Python 标准库；缩图优先用 macOS 的 sips，其次 Pillow，都没有就保留 Commons 的缩略图原样。
@@ -39,6 +39,36 @@ TEXT = {
            'what': 'What it is', 'why': 'Why go', 'who': 'Who it suits', 'photo': 'Photo: '},
 }
 NOTES = ('what', 'why', 'who')   # 解说卡片的三栏
+TEXTS = ('desc',) + NOTES        # 照片下面的文字说明，任何一项有就用卡片版式
+
+
+def maps_query(it, spec):
+    """谷歌地图搜索词：maps → 维基条目名（括号里的消歧义词拆成普通词）→ name。maps 写 false（或顶层 maps: false）不加链接。"""
+    if spec.get('maps') is False or it.get('maps') is False:
+        return None
+    if it.get('maps'):
+        return it['maps']
+    if it.get('wiki'):
+        return re.sub(r'\s*\((.*?)\)', r' \1', it['wiki']).strip()
+    return it.get('name') or it['key']
+
+
+def maps_url(it, spec):
+    q = maps_query(it, spec)
+    return 'https://www.google.com/maps/search/?api=1&query=' + urllib.parse.quote_plus(str(q)) if q else None
+
+
+def name_html(it, spec):
+    """景点名；能定位的点开是谷歌地图（手机上直接打开地图 app）"""
+    name, url = esc(it.get('name', it['key'])), maps_url(it, spec)
+    return f'<a class="lp-gm" href="{esc(url)}" target="_blank" rel="noopener">{name}</a>' if url else name
+
+
+def warn_bare(spec):
+    bare = [it.get('name', it['key']) for _, it in items_of(spec) if not any(it.get(f) for f in TEXTS)]
+    if bare:
+        log(f'⚠ {len(bare)} 个景点照片下面没有文字说明（desc，或 what / why）：{"、".join(map(str, bare[:8]))}'
+            + ('…' if len(bare) > 8 else '') + '。按约定每张照片下面都要写为什么推荐或简单介绍。')
 
 
 def log(*a):
@@ -321,7 +351,8 @@ def cmd_assets(spec, out):
         m = meta[k]
         used.append(k)
         assets[k] = {'src': data_uri(os.path.join(out, 'img', img_name(m, k))), 'name': it.get('name', k),
-                     'photo_note': it.get('photo_note'),
+                     'maps_url': maps_url(it, spec), 'photo_note': it.get('photo_note'),
+                     **{f: it.get(f) for f in ('note',) + TEXTS + ('tags',) if it.get(f)},
                      'title': f'{m["artist"] or T["anon"]} · {m["license"]}',
                      'credit': {f: m.get(f) for f in ('file', 'source_url', 'artist', 'license', 'license_url')}}
     ap = os.path.join(out, 'assets.json')
@@ -331,6 +362,7 @@ def cmd_assets(spec, out):
         f'<details class="lp-credits"><summary>{T["credits"]}</summary><ul>{credit_items(spec, meta, used, T)}</ul></details>')
     kb = os.path.getsize(ap) // 1024
     print(f'生成：\n{ap}（{len(assets)} 张，{kb} KB）\n{cp}')
+    warn_bare(spec)
     if kb > 12000:
         log('⚠ 素材超过 12 MB，Artifact 上限 16 MB：用 --max 小一点或 --format webp 重新 fetch')
 
@@ -339,8 +371,9 @@ def cmd_build(spec, out, embed, fragment, png, pdf):
     lang = spec.get('lang', 'zh')
     T = {**TEXT.get(lang, TEXT['zh']), **spec.get('labels', {})}
     meta = json.load(open(os.path.join(out, 'meta.json')))
-    # 任何一项有 what / why / who 就整页改成解说卡片；都没有时保持原来的小图墙，输出和以前逐字节一样
-    rich = any(it.get(f) for _, it in items_of(spec) for f in NOTES)
+    # 任何一项有 desc / what / why / who 就整页改成卡片（照片下面有文字说明）；都没有时是紧凑小图墙
+    rich = any(it.get(f) for _, it in items_of(spec) for f in TEXTS)
+    warn_bare(spec)
     css = CSS + RICH_CSS if rich else CSS
 
     def src(key, inline):
@@ -354,10 +387,11 @@ def cmd_build(spec, out, embed, fragment, png, pdf):
         tags = ''.join(f'<li>{esc(t)}</li>' for t in it.get('tags', []))
         dl = ''.join(f'<dt>{esc(T[f])}</dt><dd>{esc(it[f])}</dd>' for f in NOTES if it.get(f))
         return (f'<figure class="lp-card"><img src="{img}" alt="{name}" title="{esc(credit)}" width="420" height="315">'
-                f'<figcaption><b>{name}</b>'
+                f'<figcaption><b>{name_html(it, spec)}</b>'
                 + (f'<span>{esc(it["note"])}</span>' if it.get('note') else '')
                 + (f'<span>{esc(T["photo"] + it["photo_note"])}</span>' if it.get('photo_note') else '')
                 + (f'<ul class="lp-tags">{tags}</ul>' if tags else '')
+                + (f'<p class="lp-desc">{esc(it["desc"])}</p>' if it.get('desc') else '')
                 + (f'<dl>{dl}</dl>' if dl else '') + '</figcaption></figure>')
 
     def grid_html(inline):
@@ -381,7 +415,7 @@ def cmd_build(spec, out, embed, fragment, png, pdf):
                     parts.append(rich_card(it, src(k, inline), credit))
                     continue
                 parts.append(f'<figure class="lp-card"><img src="{src(k, inline)}" alt="{esc(it.get("name", k))}" title="{esc(credit)}">'
-                             f'<figcaption><b>{esc(it.get("name", k))}</b>'
+                             f'<figcaption><b>{name_html(it, spec)}</b>'
                              + (f'<span>{esc(it["note"])}</span>' if it.get('note') else '')
                              + (f'<span>{esc(T["photo"] + it["photo_note"])}</span>' if it.get('photo_note') else '')
                              + '</figcaption></figure>')
@@ -492,6 +526,8 @@ CSS = """
 .lp-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--ph)}
 .lp-card figcaption{padding:7px 9px 9px;display:flex;flex-direction:column;gap:1px;font-size:13px;line-height:1.45;color:var(--ink)}
 .lp-card figcaption b{font-weight:600}
+.lp-gm{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--muted);text-underline-offset:3px}
+.lp-gm:hover{color:var(--gc);text-decoration-style:solid}
 .lp-card figcaption span{font-size:12px;color:var(--muted)}
 .lp-credits{font-size:12px;color:var(--muted)}
 .lp-credits summary{cursor:pointer}
@@ -511,6 +547,7 @@ RICH_CSS = """
 .lp-rich .lp-card figcaption span{margin-top:-6px}
 .lp-tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
 .lp-tags li{font-size:12px;line-height:1.4;padding:2px 7px;border-radius:4px;background:color-mix(in srgb,var(--gc) 14%,var(--card));color:var(--ink)}
+.lp-desc{margin:0;overflow-wrap:anywhere}
 .lp-rich dl{margin:0;display:grid;gap:6px}
 .lp-rich dt{font-size:11.5px;letter-spacing:.08em;font-weight:700;color:var(--gt)}
 .lp-rich dd{margin:-4px 0 0;overflow-wrap:anywhere}
@@ -527,7 +564,7 @@ RICH_PNG_CSS = """
 """
 
 PNG_CSS = """
-body{background:#fff !important} .lp-wrap{padding:24px !important;gap:0 !important;max-width:none !important;margin:0 !important}
+body{background:#fff !important} .lp-gm{text-decoration:none} .lp-wrap{padding:24px !important;gap:0 !important;max-width:none !important;margin:0 !important}
 .lp-wrap h1{height:44px;margin:0;font-size:22px;line-height:44px} .lp-lead{height:26px;margin:0}
 .lp-group{gap:8px;margin-bottom:22px} .lp-head{height:30px;align-items:center;flex-wrap:nowrap}
 .lp-grid{grid-template-columns:repeat(5,180px);gap:12px}
